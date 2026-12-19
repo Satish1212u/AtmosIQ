@@ -2,11 +2,12 @@
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY
 const BASE_URL = 'https://api.openweathermap.org/data/2.5'
+export const DEFAULT_CITY = 'Delhi'
 
 // Fallback mock data
 export const MOCK_WEATHER = {
   sample: true,
-  timezone: -18000,
+  timezone: 19800,
   visibility: 10000,
   main: { temp: 24, feels_like: 25, temp_min: 17, temp_max: 26, humidity: 65, pressure: 1012 },
   weather: [
@@ -17,12 +18,8 @@ export const MOCK_WEATHER = {
     },
   ],
   wind: { speed: 4.5 },
-  name: 'New York',
-  sys: {
-    country: 'US',
-    sunrise: 1680000000,
-    sunset: 1680050000,
-  },
+  name: DEFAULT_CITY,
+  sys: { country: 'IN' },
 }
 
 export function sampleForecast() {
@@ -48,7 +45,7 @@ export function sampleForecast() {
 export const fetchWeather = async (city) => {
   if (!API_KEY) {
     console.warn('No OpenWeather API key found. Using mock data.')
-    return city === 'New York' ? MOCK_WEATHER : { ...MOCK_WEATHER, sys: {}, timezone: 0, name: city }
+    return city === DEFAULT_CITY ? MOCK_WEATHER : { ...MOCK_WEATHER, sys: {}, timezone: 0, name: city }
   }
 
   try {

@@ -1,4 +1,5 @@
-﻿import { MapPin } from 'lucide-react'
+﻿import { DEFAULT_CITY } from '../services/weatherApi'
+import { MapPin } from 'lucide-react'
 import { useWeather } from '../context/WeatherContext'
 import { WeatherIcon } from './Weather'
 
@@ -26,7 +27,7 @@ export function Page({ title, subtitle, children, className = '', needsWeather =
           {loading ? (
             'Loading conditions…'
           ) : (
-            <button className="action" onClick={() => setCity('New York')}>
+            <button className="action" onClick={() => setCity(DEFAULT_CITY)}>
               Reload weather
             </button>
           )}

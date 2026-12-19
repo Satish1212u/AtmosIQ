@@ -12,12 +12,12 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { useWeather } from '../context/WeatherContext'
-import { MOCK_WEATHER, sampleForecast } from '../services/weatherApi'
+import { DEFAULT_CITY } from '../services/weatherApi'
 
 import { WeatherIcon, localDate, dailyRanges } from '../components/Weather'
 export default function Home() {
-  const { weather, forecast, loading, fahrenheit, setFahrenheit, temp } = useWeather()
-  const [example] = useState(sampleForecast)
+  const { weather, forecast, loading, locating, setCity, fahrenheit, setFahrenheit, temp } = useWeather()
+
   const [now, setNow] = useState(() => Date.now() / 1000)
 
   const strip = useRef(null)
@@ -25,13 +25,33 @@ export default function Home() {
     const timer = setInterval(() => setNow(Date.now() / 1000), 15000)
     return () => clearInterval(timer)
   }, [])
-  const current = weather || MOCK_WEATHER
+  if (!weather) {
+    return (
+      <main className="sky-width sky-main">
+        <section className="sky-current sky-pending">
+          <h1 role="status">
+            <MapPin aria-hidden="true" />
+            {locating
+              ? 'Finding your location…'
+              : loading
+                ? 'Loading your forecast…'
+                : 'Weather unavailable'}
+          </h1>
+          {locating && <p>Allow location access for local weather, or search for a city.</p>}
+          {(locating || !loading) && (
+            <button onClick={() => setCity(DEFAULT_CITY)}>Show {DEFAULT_CITY} weather</button>
+          )}
+        </section>
+      </main>
+    )
+  }
+  const current = weather
   const offset = current.timezone || 0
   const { main, wind, visibility, sys, name } = current
 
   const country = sys?.country && new Intl.DisplayNames(['en'], { type: 'region' }).of(sys.country)
   const condition = current.weather[0]
-  const list = (forecast || example).list.filter((item) => item.dt > now)
+  const list = forecast.list.filter((item) => item.dt > now)
   const days = dailyRanges([{ ...current, dt: now }, ...list], offset)
   const min = Math.min(...days.map((d) => d.low))
   const max = Math.max(...days.map((d) => d.high))

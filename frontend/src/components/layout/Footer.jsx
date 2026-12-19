@@ -1,4 +1,5 @@
-﻿import { useRef, useState } from 'react'
+﻿import { DEFAULT_CITY } from '../../services/weatherApi'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CloudSun, X, ArrowUpRight } from 'lucide-react'
 import { useWeather } from '../../context/WeatherContext'
@@ -63,7 +64,7 @@ export default function Footer() {
               <button
                 className="action"
                 disabled={loading}
-                onClick={() => setCity(weather?.name || 'New York')}
+                onClick={() => setCity(weather?.name || DEFAULT_CITY)}
               >
                 Refresh readings
               </button>

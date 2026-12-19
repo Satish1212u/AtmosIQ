@@ -1,5 +1,6 @@
 ﻿import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react'
 import {
+  DEFAULT_CITY,
   MOCK_WEATHER,
   sampleForecast,
   fetchWeather,
@@ -18,7 +19,9 @@ export const WeatherProvider = ({ children }) => {
   const [weather, setWeather] = useState(null)
   const [forecast, setForecast] = useState(null)
   const [airQuality, setAirQuality] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [phase, setPhase] = useState('locating')
+  const loading = phase !== null
+  const locating = phase === 'locating'
   const [error, setError] = useState(null)
   const [locationError, setLocationError] = useState(null)
 
@@ -39,24 +42,29 @@ export const WeatherProvider = ({ children }) => {
   }
 
   const sequence = useRef(0)
-  const loadData = useCallback(async (cityName, coords, initial = false) => {
+  const lastQuery = useRef(null)
+  const loadData = useCallback(async function fetchData(cityName, coords, initial = false) {
     const id = ++sequence.current
-    setLoading(true)
+    setPhase('weather')
     setError(null)
     setLocationError(null)
     try {
       const current = coords ? await fetchWeatherByLocation(...coords) : await fetchWeather(cityName)
       const [future, air] = await Promise.all([
         coords ? fetchForecastByLocation(...coords) : fetchForecast(cityName),
-        current.coord ? fetchAirQuality(current.coord.lat, current.coord.lon).catch(() => null) : null,
+        coords || current.coord
+          ? fetchAirQuality(...(coords ?? [current.coord.lat, current.coord.lon])).catch(() => null)
+          : null,
       ])
       if (id !== sequence.current) return
+      lastQuery.current = { cityName, coords }
       setWeather(current)
       setForecast(future)
       setAirQuality(air)
       setCity(current.name)
     } catch {
       if (id !== sequence.current) return
+      if (initial && coords) return fetchData(DEFAULT_CITY, null, true)
       if (initial) {
         setWeather(MOCK_WEATHER)
         setCity(MOCK_WEATHER.name)
@@ -65,34 +73,52 @@ export const WeatherProvider = ({ children }) => {
         setError('Weather unavailable. Check the city or try again.')
       }
     } finally {
-      if (id === sequence.current) setLoading(false)
+      if (id === sequence.current) setPhase(null)
     }
   }, [])
 
-  useEffect(() => {
-    const timer = setTimeout(() => loadData('New York', null, true), 0)
-    return () => clearTimeout(timer)
-  }, [loadData])
+  const refreshWeather = useCallback(() => {
+    if (lastQuery.current && !loading) {
+      const { cityName, coords } = lastQuery.current
+      loadData(cityName, coords)
+    }
+  }, [loading, loadData])
 
-  const requestLocation = () => {
+  const requestLocation = useCallback(() => {
     const id = ++sequence.current
-    setLoading(true)
+    const initial = !lastQuery.current
+    setPhase('locating')
     setError(null)
     setLocationError(null)
+
     const fail = () => {
       if (id !== sequence.current) return
-      setLoading(false)
+      if (initial) return loadData(DEFAULT_CITY, null, true)
+      // A failed manual retry should leave the selected city in place.
+      setPhase(null)
       setLocationError('Location unavailable. Search for a city instead.')
     }
-    if (!navigator.geolocation) return fail()
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (id === sequence.current) loadData(null, [coords.latitude, coords.longitude])
-      },
-      fail,
-      { timeout: 10000 },
-    )
-  }
+
+    try {
+      if (!navigator.geolocation?.getCurrentPosition) return fail()
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (id !== sequence.current) return
+          if (!Number.isFinite(coords?.latitude) || !Number.isFinite(coords?.longitude)) return fail()
+          loadData(null, [coords.latitude, coords.longitude], initial)
+        },
+        fail,
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+      )
+    } catch {
+      fail()
+    }
+  }, [loadData])
+
+  useEffect(() => {
+    // The provider survives route changes. StrictMode replays this effect in development.
+    if (sequence.current === 0) requestLocation()
+  }, [requestLocation])
   return (
     <WeatherContext.Provider
       value={{
@@ -101,6 +127,7 @@ export const WeatherProvider = ({ children }) => {
         forecast,
         airQuality,
         loading,
+        locating,
         error,
         locationError,
         fahrenheit,
@@ -112,6 +139,7 @@ export const WeatherProvider = ({ children }) => {
         setWelcomeMessage,
         setCity: loadData,
         requestLocation,
+        refreshWeather,
       }}
     >
       {children}

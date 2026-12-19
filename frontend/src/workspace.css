@@ -263,7 +263,7 @@
   width: 44px;
 }
 .icon-button:hover,
-.choices button:hover,
+.choices button:not([aria-pressed='true']):hover,
 .prompts button:hover {
   background: #b5d5ff26;
 }
@@ -294,7 +294,7 @@
   background: transparent;
   border-color: transparent;
 }
-.planner > .choices button:hover {
+.planner > .choices button:not([aria-pressed='true']):hover {
   background: #ffffff12;
 }
 .range {

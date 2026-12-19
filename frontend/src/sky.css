@@ -718,3 +718,95 @@
     height: 34px;
   }
 }
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translateX(-4%);
+  }
+  50% {
+    transform: translateX(6%);
+  }
+}
+@keyframes rain-fall {
+  0% {
+    translate: 6% -40%;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    translate: -95% 38%;
+    opacity: 0;
+  }
+}
+@keyframes sun-glow {
+  50% {
+    box-shadow: 0 0 0.34em #ffcd69c9;
+    scale: 1.06;
+  }
+}
+@keyframes flurry {
+  50% {
+    translate: 0 15%;
+    rotate: 40deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.sky-reading, .city-tag, .radar-bubble) .cloud {
+    animation: cloud-drift 6s ease-in-out infinite;
+  }
+  :is(.sky-reading, .city-tag, .radar-bubble) .sun {
+    animation: sun-glow 4s ease-in-out infinite;
+  }
+  :is(.sky-reading, .city-tag, .radar-bubble) .rain {
+    animation: rain-fall 0.95s linear infinite;
+  }
+  :is(.sky-reading, .city-tag, .radar-bubble) .i13 svg {
+    animation: flurry 3s ease-in-out infinite;
+  }
+}
+.workspace:has(.radar[data-paused='true']) .sky-icon * {
+  animation-play-state: paused;
+}
+.sky-pending h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(22px, 3vw, 38px);
+  letter-spacing: -0.035em;
+  font-weight: 550;
+}
+.sky-pending svg {
+  flex: none;
+}
+.sky-pending p {
+  margin: 12px 0;
+  max-width: 440px;
+  line-height: 1.6;
+}
+.sky-pending button {
+  margin-top: 12px;
+  background: #ffffff1a;
+  border: 1px solid #ffffff70;
+  padding: 11px 18px;
+  border-radius: 28px;
+  font-size: 14px;
+}
+.sky-pending button:hover {
+  background: #ffffff33;
+}
+.sky-tools button:disabled {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-tools button:disabled svg {
+    animation: locating 1.5s ease-in-out infinite;
+  }
+}
+@keyframes locating {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}

@@ -18,7 +18,7 @@ const extra = [
 
 export default function Navbar() {
   const { pathname } = useLocation()
-  const { setCity, requestLocation, loading, error, locationError, weather } = useWeather()
+  const { setCity, requestLocation, loading, locating, error, locationError, weather } = useWeather()
   const [menu, setMenu] = useState(false)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState(false)
@@ -41,7 +41,11 @@ export default function Navbar() {
     event.currentTarget.querySelector('input').blur()
   }
   const message = loading
-    ? 'Updating weather…'
+    ? !weather && pathname === '/'
+      ? ''
+      : locating
+        ? 'Finding your location…'
+        : 'Updating weather…'
     : locationError ||
       error ||
       (weather?.sample && pathname !== '/' ? 'Sample forecast · Live weather unavailable' : '')
@@ -109,6 +113,7 @@ export default function Navbar() {
             />
           </form>
           <button
+            disabled={locating}
             title="Use my location"
             aria-label="Use my location"
             onClick={() => {

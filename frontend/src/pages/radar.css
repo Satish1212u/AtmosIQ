@@ -1,0 +1,184 @@
+﻿.radar .leaflet-container {
+  background: #102744;
+  height: clamp(340px, 46vh, 680px);
+}
+.radar-base {
+  filter: invert(1) grayscale(1) contrast(0.78) sepia(1) saturate(3.2) hue-rotate(175deg);
+}
+.radar .leaflet-tile-pane {
+  background: #0c2447;
+}
+.radar .recenter,
+.radar .leaflet-control-zoom a {
+  color: #ecf7ff;
+  background: #132946ee;
+  border: 1px solid #ffffff38;
+}
+.radar .leaflet-control-zoom a:hover,
+.radar .recenter:hover {
+  background: #25476e;
+}
+.radar .leaflet-control-zoom {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.radar .leaflet-control-zoom a {
+  width: 38px;
+  height: 38px;
+  line-height: 38px;
+}
+.radar .leaflet-control-attribution {
+  font-size: 10px;
+}
+.city-weather {
+  pointer-events: none;
+}
+.radar-effects,
+.radar-bubble,
+.radar-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+.radar-effects {
+  width: min(530px, 97vw);
+  height: auto;
+  mask-image: radial-gradient(circle, #000 28%, transparent 70%);
+}
+.radar-dot {
+  width: 15px;
+  height: 15px;
+  background: #459dff;
+  border: 3px solid white;
+  border-radius: 100%;
+  box-shadow:
+    0 0 0 8px #439bff50,
+    0 2px 8px #041730;
+}
+.radar-bubble {
+  width: max-content;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #cde7ff80;
+  background: linear-gradient(130deg, #375e91f5, #0e2442f5);
+  color: white;
+  border-radius: 20px;
+  padding: 9px 15px;
+  font:
+    500 25px/1.2 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -1px;
+  top: -59px;
+  box-shadow: 0 7px 28px #00153099;
+}
+.radar-bubble .sky-icon {
+  font-size: 42px;
+  flex: none;
+}
+.radar-report {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 9px 4px;
+}
+.radar-report b {
+  display: block;
+  text-transform: capitalize;
+  font-size: 17px;
+}
+.radar-report span,
+.radar-wind {
+  font-size: 13px;
+  color: #c0d6f0;
+}
+.radar-report > div:first-child {
+  margin-right: auto;
+}
+.radar-wind {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.radar-wind svg {
+  color: #87dfff;
+}
+.radar-hours {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #5a7ea5 transparent;
+}
+.radar-hours button {
+  flex: 1 0 81px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 9px 3px;
+  background: #d1e7ff08;
+  color: #c2d6f1;
+  font-size: 13px;
+}
+.radar-hours button:hover {
+  background: #c1deff16;
+}
+.radar-hours button[aria-pressed='true'] {
+  background: #4384c451;
+  border-color: #91ceff9c;
+  color: white;
+}
+.radar-hours b {
+  font-size: 16px;
+  color: white;
+}
+.radar-hours .sky-icon {
+  font-size: 29px;
+}
+@media (max-width: 780px) {
+  .radar .choices button {
+    flex: 1 0 40%;
+    font-size: 13px;
+    min-height: 38px;
+    padding-block: 7px;
+  }
+  .radar .choices button:first-child {
+    flex-basis: 100%;
+  }
+  .radar-report {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    padding: 13px 5px 0;
+  }
+  .radar-report b {
+    font-size: 15px;
+  }
+  .radar-report button {
+    grid-area: 1/2/3;
+  }
+  .radar-hours button {
+    flex-basis: 74px;
+  }
+  .radar .leaflet-container {
+    height: clamp(275px, 38vh, 450px);
+  }
+  .radar-bubble {
+    width: max-content;
+    white-space: nowrap;
+    font-size: 20px;
+    top: -50px;
+  }
+  .radar-bubble .sky-icon {
+    font-size: 34px;
+  }
+}
